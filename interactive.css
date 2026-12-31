@@ -1,0 +1,63 @@
+#lab,#scenario{scroll-margin-top:14px}
+#replay,.forecast{
+  background:radial-gradient(ellipse at 75% 10%,#143e55,transparent 75%),#061d30;
+  color:#e9f3fa;border-radius:17px;overflow:hidden;text-align:start;
+  font:15px/1.5 Arial,Tahoma,sans-serif;
+}
+#replay{margin-top:24px;padding:20px 25px}
+.toolbar,.under,#scenario label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar button,#replay select{
+  width:auto;min-height:42px;padding:9px 17px;border:1px solid #47677e;
+  background:#103347;color:white;border-radius:8px;margin:0;
+  font:600 14px/1.4 Arial,Tahoma,sans-serif;
+}
+#replay .toolbar #play,#scenario #pin{background:#83ebea;color:#061d30;border-color:#83ebea;min-width:100px}
+#counter{margin-inline-start:auto;color:#c9e5f0;font:14px monospace}
+#profile,#sensitivity{display:block;width:100%;height:180px;margin:9px 0;cursor:crosshair}
+#plot,#trace,#profile,#sensitivity{touch-action:pan-y;direction:ltr}
+#replay .telemetry{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:15px 0;border-block:1px solid #ceeaff29;font-size:14px;color:#b5cfdf}
+.telemetry bdi{display:block;font-size:clamp(18px,1.6vw,23px);font-weight:600;letter-spacing:-.4px;color:#fff;text-align:left;font-variant-numeric:tabular-nums}
+:lang(ar) .telemetry bdi{text-align:right}
+.telemetry div:nth-child(2) bdi{color:#83ebea}
+.telemetry div:nth-child(3) bdi{color:#ffbe77}
+.under{justify-content:space-between;padding-top:13px}
+#replay small{color:#c3d9e7;font-size:13px}
+.under a{font-size:14px;font-weight:600;color:#83ebea}
+#scenario .simGrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:25px 0}
+.inputs,.forecast{min-width:0;padding:clamp(18px,3vw,36px)}
+.inputs{background:white;color:#10283c;border-radius:17px;border:1px solid #cedde8;display:flex;flex-direction:column;justify-content:center}
+#scenario label{justify-content:space-between;font-weight:600;font-size:15px}
+#scenario label bdi{color:#036e70;font-size:16px;font-variant-numeric:tabular-nums}
+#scenario input{width:100%;height:30px;accent-color:#00797a;cursor:pointer;margin:7px 0 25px}
+#scenario #pin{color:white;background:#07374c;border-color:#07374c}
+#scenario #restore{background:none;color:#10283c;border-color:#cedde8}
+#scenario .forecast{padding-block:24px}
+#scenario #estimate{font-size:48px;line-height:1.3;font-weight:600;text-align:left;letter-spacing:-2px;color:#83ebea}
+#scenario #estimate small{letter-spacing:0;color:#d1ebf2;font-size:19px}
+#scenario #delta,#support{color:#ccdfea;font-size:14px}
+#support.warning{color:#ffca88}
+#scenario #sensitivity{height:145px}
+:lang(ar) #estimate{direction:ltr}
+html[dir=rtl] #scenario #estimate{text-align:right}
+html[dir=rtl] #scenario .label{color:#83ebea}
+html[dir=rtl] #scenario h2{margin:8px 0}
+html[dir=rtl] nav{display:flex;flex-wrap:wrap;gap:12px}
+html[dir=rtl] #lab header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+html[dir=rtl] #lab select{max-width:100%}
+html[dir=rtl] #lab section{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+#replay select option{background:#103347;color:white}
+:focus-visible{outline:3px solid #f5a642;outline-offset:3px}
+@media(max-width:800px){
+  #scenario .simGrid{grid-template-columns:1fr}
+  #replay{padding:16px}
+  #replay .telemetry{grid-template-columns:repeat(2,1fr);gap:10px}
+  #counter{margin-inline-start:0}
+  #profile{height:150px}
+  #scenario .toolbar button,.toolbar button,#replay select{padding:8px 12px}
+  #replay .toolbar #play{min-width:80px}
+  #scenario label{font-size:14px}
+  #scenario input{margin-bottom:14px}
+  #replay .toolbar{gap:7px}
+  html[dir=rtl] #lab,html[dir=rtl] #scenario{padding:12px}
+  #replay .telemetry bdi{font-size:16px}
+}

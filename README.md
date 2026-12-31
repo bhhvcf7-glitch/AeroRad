@@ -1,6 +1,6 @@
 # AeroRad · Radiation at altitude
 
-**[Open the interactive lab](https://bhhvcf7-glitch.github.io/AeroRad/) · [العربية](https://bhhvcf7-glitch.github.io/AeroRad/ar.html) · [Research presentation](https://bhhvcf7-glitch.github.io/AeroRad/presentation.html) · [Analysis notebook](Analysis.ipynb)**
+**[Flight replay](https://bhhvcf7-glitch.github.io/AeroRad/#lab) · [Scenario simulator](https://bhhvcf7-glitch.github.io/AeroRad/#scenario) · [العربية](https://bhhvcf7-glitch.github.io/AeroRad/ar.html) · [Research presentation](https://bhhvcf7-glitch.github.io/AeroRad/presentation.html) · [Analysis notebook](Analysis.ipynb)**
 
 [![AeroRad interactive flight lab](preview.jpg)](https://bhhvcf7-glitch.github.io/AeroRad/)
 
@@ -11,6 +11,14 @@ How well can a model estimate radiation on a flight it has never seen? Across **
 - **Run offline** by downloading the repository ZIP, extracting it and opening index.html.
 
 Built with Python, pandas, NumPy, scikit-learn and JavaScript Canvas.
+
+## Interactive experiments
+
+- **Replay** any of 38 altitude profiles at four speeds. A complete replay takes 24 seconds at 1×. The marker interpolates between retained samples for display. Gaps above 90 s are skipped. Dose updates at recorded samples only.
+- **Simulate this reading** transfers altitude, absolute magnetic latitude and cutoff rigidity into the interactive model, rounded to the nearest available slider step. Pin a result and change one variable to see how the estimate moves.
+- **Inspect support** via the count of samples within ±0.25 km, ±3° and ±0.5 GV. Fewer than 20 samples triggers a descriptive warning. This is a heuristic, not a confidence interval. The sliders allow combinations that may be physically implausible.
+
+The simulator runs a separate 120-tree fit on all retained observations. Its predictions are educational scenarios. Only the flight replay uses held-out predictions. Run `node check-model.cjs` to compare browser inference against 44 scikit-learn reference values. Running `python pipeline.py` regenerates the exported model as well as the dashboard data.
 
 ## What generalizes to an unseen flight?
 

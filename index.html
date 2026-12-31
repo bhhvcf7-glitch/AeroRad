@@ -5,16 +5,16 @@
 <meta name="description" content="Explore 5,970 ARMAS readings from 38 flights and compare atmospheric and geomagnetic models on unseen flights.">
 <meta property="og:image" content="https://bhhvcf7-glitch.github.io/AeroRad/sky.webp">
 <link rel="stylesheet" href="style.css">
-</head><body>
+<link rel="stylesheet" href="interactive.css"></head><body>
 <header>
 <nav class="wrap"><a class="brand" href="./"><svg viewBox="0 0 48 44" width="40" fill="none" aria-hidden="true"><path d="M3 37 23 4l19 33-19-11z" fill="#83ebea"/><path d="M0 32Q14 19 47 18" stroke="#fff" stroke-width="2.6"/></svg>AeroRad</a>
-<div class="links"><a href="#lab">Flight lab</a><a href="#models">Model evaluation</a><a href="presentation.html">Presentation</a></div>
+<div class="links"><a href="#lab">Flight lab</a><a href="#scenario">Simulator</a><a href="#models">Models</a><a href="presentation.html">Presentation</a></div>
 <div><a href="ar.html" lang="ar">العربية</a><a class="external" href="https://github.com/bhhvcf7-glitch/AeroRad">GitHub <em aria-hidden="true"></em></a></div></nav>
 <div class="wrap intro">
 <div class="label"><i></i> Atmospheric physics &nbsp; / &nbsp; Machine learning</div>
 <h1>Radiation<br>at altitude<span>.</span></h1>
 <p>How well can we predict radiation on a new flight? Explore the role of atmospheric shielding and Earth’s magnetic field.</p>
-<div class="actions"><a href="#lab" class="cta">Explore flights &nbsp; ↓</a><a href="presentation.html">View study &nbsp; <em aria-hidden="true"></em></a></div>
+<div class="actions"><a href="#lab" class="cta" id="launch">▶︎ &nbsp; Play a flight</a><a href="#scenario">Try the simulator ↓</a></div>
 </div>
 <div class="wrap stats">
 <div><b>5,970</b>ARMAS readings</div><div><b>38</b>Flights studied</div><div><b>5</b>Models tested</div><div><b>26.0%</b>Lower MAE vs. altitude-only forest</div>
@@ -24,7 +24,8 @@
 <section id="lab">
 <div class="label"><i></i> 01 &nbsp; / &nbsp; Flight lab</div>
 <div class="row"><h2>Inside a flight</h2><select id="flight" aria-label="Select a flight"></select></div>
-<p>Trace the recorded dose rate against a prediction from a model trained on other flights. Drag the timeline or select a point on the chart.</p>
+<p>Trace the recorded dose rate against a prediction from a model trained on other flights. Play the altitude profile or drag either chart to inspect a reading.</p>
+<div id="replay"></div>
 <div class="panel">
 <div class="row"><h3>Effective dose rate <small>µSv/h</small></h3><div class="legend"><span>Recorded</span><span>Predicted</span></div></div>
 <canvas id="plot" aria-label="Recorded and predicted dose rate over elapsed minutes"></canvas>
@@ -35,8 +36,9 @@
 <details><summary>How are dose and atmospheric depth calculated?</summary>
 <p>Atmospheric depth estimates the mass of air above each unit of area from standard atmospheric pressure. We integrate consecutive dose rates over elapsed hours using the trapezoidal rule. Gaps over 90 seconds are skipped. A dash means there was no eligible interval.</p></details>
 </section>
+<section id="scenario"></section>
 <section id="models">
-<div class="label"><i></i> 02 &nbsp; / &nbsp; Model evaluation</div>
+<div class="label"><i></i> 03 &nbsp; / &nbsp; Model evaluation</div>
 <h2>Does altitude alone explain it?</h2>
 <p>The altitude-only forest missed by 3.22 µSv/h on average. Using atmospheric depth, absolute geomagnetic latitude and cutoff rigidity reduced this to 2.39 µSv/h. Each of five folds held out entire flights.</p>
 <div class="panel comparison">
@@ -48,11 +50,11 @@
 <div class="scroll"><table><thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th><th>Flight MAE</th></tr></thead><tbody id="scores"></tbody></table></div>
 <p>MAE and root mean squared error use µSv/h. Flight MAE weights each flight equally. Across 10,000 paired flight resamples with predictions fixed, the 95% percentile interval for improvement over the altitude-only forest was 0.76–1.64 µSv/h.</p></details>
 </section>
-<section><div class="label"><i></i> 03 &nbsp; / &nbsp; Research notes</div><h2>From archive to evidence</h2>
+<section><div class="label"><i></i> 04 &nbsp; / &nbsp; Research notes</div><h2>From archive to evidence</h2>
 <p>Of 8,651 records from 41 flights, 5,970 passed the altitude and quality filters. The analysis retains 813 zero readings because their cause is uncertain. Removing them changes the altitude–dose correlation from 0.403 to 0.334.</p>
 <div class="actions"><a class="cta" href="presentation.html">View the study <em aria-hidden="true"></em></a><a href="https://github.com/bhhvcf7-glitch/AeroRad/blob/main/pipeline.py">Read the Python pipeline <em aria-hidden="true"></em></a></div>
 </section>
 </main>
 <footer><div class="wrap row"><b>AeroRad</b><small>Research demonstration only. Unsuitable for personal dosimetry or flight decisions.</small><a href="https://sol.spacenvironment.net/ARMAS/Archive/">ARMAS archive <em aria-hidden="true"></em></a></div></footer>
 <script src="results.js"></script><script src="explorer.js"></script>
-</body></html>
+<script src="forest.js"></script><script src="inference.js"></script><script src="interactive.js"></script></body></html>

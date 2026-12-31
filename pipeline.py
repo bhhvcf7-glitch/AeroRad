@@ -20,6 +20,29 @@ def integrate(t, y):
     keep = (dt > 0) & (dt <= 90)
     return float(np.sum((y[1:]+y[:-1])[keep]*dt[keep]/7200)), int(dt[keep].sum())
 
+def export_scenario_model(model, features, target):
+    """Ship a separate all-data fit for interactive scenarios only."""
+    model.fit(features, target)
+    trees = []
+    for estimator in model.estimators_:
+        tree = estimator.tree_
+        # In sklearn's depth-first layout, left children immediately follow parents.
+        nodes = []
+        for i, left in enumerate(tree.children_left):
+            if left == -1:
+                nodes.append([-1, round(float(tree.value[i, 0, 0]), 8)])
+            else:
+                assert left == i + 1
+                nodes.append([int(tree.feature[i]), float(tree.threshold[i]),
+                              int(tree.children_right[i])])
+        trees.append(nodes)
+    # Small cross-language fixture for validating the browser implementation.
+    checks = features.iloc[::137]
+    fixtures = [[*row, float(y)] for row, y in zip(checks.to_numpy(), model.predict(checks))]
+    payload = json.dumps(dict(trees=trees, checks=fixtures), separators=(',', ':'), allow_nan=False)
+    Path('forest.js').write_text('const scenarioForest = ' + payload + ';\n')
+
+
 def main():
     raw = pd.read_csv('ARMAS_2025_2026_Raw.csv')
     d = raw.loc[raw.reported_alt_m.between(8000,16000) & raw.source_note.eq('valid_data')
@@ -48,6 +71,7 @@ def main():
         metrics.append([name,abs(err).mean(),np.sqrt((err**2).mean()),
                         1-(err**2).sum()/((y-y.mean())**2).sum(),abs(err).groupby(groups).mean().mean()])
     d['oof'] = pred
+    export_scenario_model(models[-1][1], d[features], y)
     # Paired resampling preserves each flight as a cluster.
     delta = losses[-2]-losses[-1]
     samples = np.random.default_rng(42).choice(delta,(10000,len(delta))).mean(axis=1)
