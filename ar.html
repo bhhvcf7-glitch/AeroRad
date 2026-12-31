@@ -1,0 +1,77 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AeroRad | مستكشف الإشعاع الجوي</title>
+<style>
+body{background:radial-gradient(ellipse at top left,#10384d,transparent 58%),#061420;color:#ecf7ff;font:17px/1.75 Tahoma,Arial;margin:auto;padding:4vw;max-width:1080px}
+nav,section,header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+b{font:800 28px Arial}span,a,strong{color:#63e0da}a{text-underline-offset:6px}
+h1{font-size:clamp(26px,4vw,48px);line-height:1.35;margin:38px 0 8px}
+p,small{color:#b3ccdb}article,main{background:#0c2233;border:1px solid #234256;padding:20px;border-radius:18px;margin-top:18px}
+article{flex:1;min-width:210px}strong{display:block;font: bold 36px/1.6 Arial;direction:ltr;text-align:right}
+select,button{background:#16394c;color:white;border:1px solid #396379;padding:10px;border-radius:10px;font:inherit;cursor:pointer}
+.bar{display:grid;grid-template-columns:78px 1fr 58px;align-items:center;gap:8px;margin:14px 0;font:16px Arial}
+i{background:#64dcd5;height:12px;border-radius:5px}
+</style>
+<nav><a href="index.html" lang="en">English</a><b dir="ltr">Aero<span>Rad</span></b><a href="#lab">المختبر ↓</a><a href="presentation.html">العرض ↗</a></nav>
+<h1>كيف يتغيّر معدل الجرعة مع الارتفاع؟</h1>
+<p>٥٬٩٧٠ قراءة من ٣٨ رحلة من أرشيف ARMAS · اختاري نطاق ارتفاع لمقارنة معامل ارتباط بيرسون قبل استبعاد القراءات الصفرية وبعده.</p>
+<header><label>الارتفاع <select id="band" dir="ltr"><option value="0">كل الارتفاعات</option></select></label><button id="save">تنزيل قراءات النطاق CSV ↓</button></header>
+<section aria-live="polite"><article>كل قراءات النطاق<strong></strong><small></small></article><article>بعد استبعاد الأصفار<strong></strong><small></small></article></section>
+<main><header>وسيط معدل الجرعة حسب الارتفاع <label><input id="omit" type="checkbox"> استبعاد الأصفار من الرسم</label></header>
+<p>جميع النطاقات · ميكروسيفرت في الساعة (µSv/h)</p><div id="bars" dir="ltr"></div></main>
+<style>
+#lab h2{margin:0;font-size:clamp(21px,3vw,32px)}
+#lab article{background:#091c2b;margin:0;flex:1;min-width:145px;padding:12px}
+#lab strong{font-size:25px}
+#cursor{width:100%;accent-color:#56e6d5;direction:ltr}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font:15px Arial}
+td,th{padding:14px 8px;border-bottom:1px solid #345065}
+tr:last-child{color:#70ebd4}
+#trace{width:100%;display:block;background:#061722;border-radius:12px}
+#lab output{display:block;color:#b6d9ed;font:16px/1.9 Arial}
+</style>
+<main id="lab">
+<header><h2>مختبر الرحلات</h2><select id="flight" aria-label="الرحلة"></select></header>
+<p>حرّكي المؤشر عبر الزمن لمقارنة معدل الجرعة المسجّل بتنبؤ نموذج لم يتدرّب على هذه الرحلة.</p>
+<section><article>الجرعة المتكاملة<strong id="dose"></strong></article><article>زمن التغطية<strong id="duration"></strong></article><article>متوسط الخطأ المطلق<strong id="mae"></strong></article></section>
+<header style="margin:18px 0"><span>● المسجّل</span><span style="color:#ffc372">● التنبؤ</span><small>µSv/h</small></header>
+<canvas id="trace" aria-label="معدل الجرعة والتنبؤ حسب الزمن"></canvas>
+<input type="range" id="cursor" aria-label="رقم القراءة" min="0" value="0">
+<output id="details"></output>
+<p>نحسب الجرعة بجمع متوسط كل قراءتين متتاليتين مضروبًا في الزمن بينهما بالساعات. نتجاوز الفجوات الأطول من ٩٠ ثانية. المجموع يخص المقاطع المرصودة فقط. العمق الجوي هو كتلة الهواء فوق وحدة المساحة، مقدّرة من الضغط في جو معياري.</p>
+<button id="exportFlight">تنزيل الرحلة والتنبؤات CSV ↓</button>
+</main>
+<main><h2>اختبار النموذج على رحلات جديدة</h2>
+<p>قسّمنا الرحلات إلى خمس مجموعات. في كل جولة حجبنا مجموعة كاملة للاختبار ودرّبنا النموذج على الباقي. استخدم النموذج الكامل العمق الجوي وخط العرض المغناطيسي المطلق وصلابة القطع المغناطيسي.</p>
+<div style="overflow:auto"><table dir="ltr"><thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th><th>Flight MAE</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p>MAE متوسط الخطأ المطلق، وRMSE يعطي وزنًا أكبر للأخطاء الكبيرة. كلاهما بوحدة µSv/h. العمود الأخير يساوي بين الرحلات مهما اختلف عدد القراءات. معامل التحديد R² يقيس التباين المفسَّر وقد يكون سالبًا.</p>
+<p id="interval"></p></main>
+<script src="results.js"></script><script src="lab.js"></script>
+<p>تُحسب النتائج من عينة ARMAS الأساسية. كل قراءة لها الوزن نفسه، وقد تتكرر القياسات داخل الرحلة. لا نعرف سبب الأصفار، لذا نعرض أثر استبعادها. الارتباط لا يثبت السببية، وهذه النتائج لا تقدّر جرعة شخص بعينه.</p>
+<script src="points.js"></script><script>
+const bands=[8,9,10,11,12], group=k=>readings.filter(([x])=>!k||Math.floor(x)===k);
+for(let k of bands) band.add(new Option(k+'–'+(k+1)+' km',k));
+function median(a){
+ const y=a.map(p=>p[1]).sort((a,b)=>a-b),m=y.length/2;
+ return (y[Math.floor(m)]+y[Math.ceil(m)-1])/2
+}
+function render(){
+ const a=group(+band.value);
+ document.querySelectorAll('section[aria-live] article').forEach((card,j)=>{
+ const rows=j?a.filter(p=>p[1]>0):a,n=rows.length;
+ const mean=i=>rows.reduce((s,p)=>s+p[i],0)/n;
+ const u=mean(0),v=mean(1);
+ let xx=0,yy=0,xy=0;
+ for(const [x,y] of rows){xx+=(x-u)**2;yy+=(y-v)**2;xy+=(x-u)*(y-v)}
+ card.querySelector('strong').textContent='r = '+(xx*yy?(xy/Math.sqrt(xx*yy)).toFixed(3):'—');
+ card.querySelector('small').textContent=n.toLocaleString('en-US')+' قراءة · الوسيط '+median(rows).toFixed(2)+' µSv/h';
+ });
+ const values=bands.map(k=>median(group(k).filter(p=>!omit.checked||p[1]>0)));
+ bars.innerHTML=bands.map((k,i)=>'<div class="bar" style="opacity:'+(!+band.value||+band.value===k?1:.6)+'">'+k+'–'+(k+1)+' km<i style="width:'+100*values[i]/Math.max(...values)+'%"></i>'+values[i].toFixed(2)+'</div>').join('');
+}
+band.onchange=omit.onchange=render;render();
+document.querySelector('#save').onclick=()=>{
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob(['altitude_km,dose_rate_usv_h\n'+group(+band.value).join('\n')],{type:'text/csv'}));
+ link.download='AeroRad-'+(Number(band.value)||'all')+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+</script></html>

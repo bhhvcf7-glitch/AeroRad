@@ -1,6 +1,16 @@
-# AeroRad | Flight radiation lab
+# AeroRad · Radiation at altitude
 
-Explore an airborne radiation dataset, replay measured intervals and inspect prediction errors on held-out flights. Download and extract the repository ZIP and open **index.html**. The Arabic dashboard and English presentation run offline.
+**[Open the interactive lab](https://bhhvcf7-glitch.github.io/AeroRad/) · [العربية](https://bhhvcf7-glitch.github.io/AeroRad/ar.html) · [Research presentation](https://bhhvcf7-glitch.github.io/AeroRad/presentation.html) · [Analysis notebook](Analysis.ipynb)**
+
+[![AeroRad interactive flight lab](preview.jpg)](https://bhhvcf7-glitch.github.io/AeroRad/)
+
+How well can a model estimate radiation on a flight it has never seen? Across **38 flights**, a random forest using atmospheric depth and geomagnetic features reduced mean absolute error by **26.0%** relative to the altitude-only forest.
+
+- **Explore** 5,970 readings, compare held-out predictions and export flight profiles.
+- **Inspect** the [physics and ML pipeline](pipeline.py) and [validation tests](test_pipeline.py).
+- **Run offline** by downloading the repository ZIP, extracting it and opening index.html.
+
+Built with Python, pandas, NumPy, scikit-learn and JavaScript Canvas.
 
 ## What generalizes to an unseen flight?
 

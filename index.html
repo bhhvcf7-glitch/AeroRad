@@ -1,77 +1,58 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AeroRad | مستكشف الإشعاع الجوي</title>
-<style>
-body{background:radial-gradient(ellipse at top left,#10384d,transparent 58%),#061420;color:#ecf7ff;font:17px/1.75 Tahoma,Arial;margin:auto;padding:4vw;max-width:1080px}
-nav,section,header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-b{font:800 28px Arial}span,a,strong{color:#63e0da}a{text-underline-offset:6px}
-h1{font-size:clamp(26px,4vw,48px);line-height:1.35;margin:38px 0 8px}
-p,small{color:#b3ccdb}article,main{background:#0c2233;border:1px solid #234256;padding:20px;border-radius:18px;margin-top:18px}
-article{flex:1;min-width:210px}strong{display:block;font: bold 36px/1.6 Arial;direction:ltr;text-align:right}
-select,button{background:#16394c;color:white;border:1px solid #396379;padding:10px;border-radius:10px;font:inherit;cursor:pointer}
-.bar{display:grid;grid-template-columns:78px 1fr 58px;align-items:center;gap:8px;margin:14px 0;font:16px Arial}
-i{background:#64dcd5;height:12px;border-radius:5px}
-</style>
-<nav><b dir="ltr">Aero<span>Rad</span></b><a href="#lab">المختبر ↓</a><a href="presentation.html">العرض ↗</a></nav>
-<h1>كيف يتغيّر معدل الجرعة مع الارتفاع؟</h1>
-<p>٥٬٩٧٠ قراءة من ٣٨ رحلة من أرشيف ARMAS · اختاري نطاق ارتفاع لمقارنة معامل ارتباط بيرسون قبل استبعاد القراءات الصفرية وبعده.</p>
-<header><label>الارتفاع <select id="band" dir="ltr"><option value="0">كل الارتفاعات</option></select></label><button id="save">تنزيل قراءات النطاق CSV ↓</button></header>
-<section aria-live="polite"><article>كل قراءات النطاق<strong></strong><small></small></article><article>بعد استبعاد الأصفار<strong></strong><small></small></article></section>
-<main><header>وسيط معدل الجرعة حسب الارتفاع <label><input id="omit" type="checkbox"> استبعاد الأصفار من الرسم</label></header>
-<p>جميع النطاقات · ميكروسيفرت في الساعة (µSv/h)</p><div id="bars" dir="ltr"></div></main>
-<style>
-#lab h2{margin:0;font-size:clamp(21px,3vw,32px)}
-#lab article{background:#091c2b;margin:0;flex:1;min-width:145px;padding:12px}
-#lab strong{font-size:25px}
-#cursor{width:100%;accent-color:#56e6d5;direction:ltr}
-table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font:15px Arial}
-td,th{padding:14px 8px;border-bottom:1px solid #345065}
-tr:last-child{color:#70ebd4}
-#trace{width:100%;display:block;background:#061722;border-radius:12px}
-#lab output{display:block;color:#b6d9ed;font:16px/1.9 Arial}
-</style>
-<main id="lab">
-<header><h2>مختبر الرحلات</h2><select id="flight" aria-label="الرحلة"></select></header>
-<p>حرّكي المؤشر عبر الزمن لمقارنة معدل الجرعة المسجّل بتنبؤ نموذج لم يتدرّب على هذه الرحلة.</p>
-<section><article>الجرعة المتكاملة<strong id="dose"></strong></article><article>زمن التغطية<strong id="duration"></strong></article><article>متوسط الخطأ المطلق<strong id="mae"></strong></article></section>
-<header style="margin:18px 0"><span>● المسجّل</span><span style="color:#ffc372">● التنبؤ</span><small>µSv/h</small></header>
-<canvas id="trace" aria-label="معدل الجرعة والتنبؤ حسب الزمن"></canvas>
-<input type="range" id="cursor" aria-label="رقم القراءة" min="0" value="0">
-<output id="details"></output>
-<p>نحسب الجرعة بجمع متوسط كل قراءتين متتاليتين مضروبًا في الزمن بينهما بالساعات. نتجاوز الفجوات الأطول من ٩٠ ثانية. المجموع يخص المقاطع المرصودة فقط. العمق الجوي هو كتلة الهواء فوق وحدة المساحة، مقدّرة من الضغط في جو معياري.</p>
-<button id="exportFlight">تنزيل الرحلة والتنبؤات CSV ↓</button>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AeroRad · Radiation at altitude</title>
+<meta name="description" content="Explore 5,970 ARMAS readings from 38 flights and compare atmospheric and geomagnetic models on unseen flights.">
+<meta property="og:image" content="https://bhhvcf7-glitch.github.io/AeroRad/sky.webp">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header>
+<nav class="wrap"><a class="brand" href="./"><svg viewBox="0 0 48 44" width="40" fill="none" aria-hidden="true"><path d="M3 37 23 4l19 33-19-11z" fill="#83ebea"/><path d="M0 32Q14 19 47 18" stroke="#fff" stroke-width="2.6"/></svg>AeroRad</a>
+<div class="links"><a href="#lab">Flight lab</a><a href="#models">Model evaluation</a><a href="presentation.html">Presentation</a></div>
+<div><a href="ar.html" lang="ar">العربية</a><a class="external" href="https://github.com/bhhvcf7-glitch/AeroRad">GitHub <em aria-hidden="true"></em></a></div></nav>
+<div class="wrap intro">
+<div class="label"><i></i> Atmospheric physics &nbsp; / &nbsp; Machine learning</div>
+<h1>Radiation<br>at altitude<span>.</span></h1>
+<p>How well can we predict radiation on a new flight? Explore the role of atmospheric shielding and Earth’s magnetic field.</p>
+<div class="actions"><a href="#lab" class="cta">Explore flights &nbsp; ↓</a><a href="presentation.html">View study &nbsp; <em aria-hidden="true"></em></a></div>
+</div>
+<div class="wrap stats">
+<div><b>5,970</b>ARMAS readings</div><div><b>38</b>Flights studied</div><div><b>5</b>Models tested</div><div><b>26.0%</b>Lower MAE vs. altitude-only forest</div>
+</div>
+</header>
+<main class="wrap">
+<section id="lab">
+<div class="label"><i></i> 01 &nbsp; / &nbsp; Flight lab</div>
+<div class="row"><h2>Inside a flight</h2><select id="flight" aria-label="Select a flight"></select></div>
+<p>Trace the recorded dose rate against a prediction from a model trained on other flights. Drag the timeline or select a point on the chart.</p>
+<div class="panel">
+<div class="row"><h3>Effective dose rate <small>µSv/h</small></h3><div class="legend"><span>Recorded</span><span>Predicted</span></div></div>
+<canvas id="plot" aria-label="Recorded and predicted dose rate over elapsed minutes"></canvas>
+<input id="time" type="range" min="0" aria-label="Reading along flight timeline">
+<div class="readout" id="readout"></div>
+</div>
+<div class="row note"><div id="summary"></div><button id="export">Download flight CSV ↓</button></div>
+<details><summary>How are dose and atmospheric depth calculated?</summary>
+<p>Atmospheric depth estimates the mass of air above each unit of area from standard atmospheric pressure. We integrate consecutive dose rates over elapsed hours using the trapezoidal rule. Gaps over 90 seconds are skipped. A dash means there was no eligible interval.</p></details>
+</section>
+<section id="models">
+<div class="label"><i></i> 02 &nbsp; / &nbsp; Model evaluation</div>
+<h2>Does altitude alone explain it?</h2>
+<p>The altitude-only forest missed by 3.22 µSv/h on average. Using atmospheric depth, absolute geomagnetic latitude and cutoff rigidity reduced this to 2.39 µSv/h. Each of five folds held out entire flights.</p>
+<div class="panel comparison">
+<h3>Mean absolute error <small>µSv/h · lower is better</small></h3>
+<div id="bars"></div>
+</div>
+<p class="fine">The best model explained 38.9% of the variation in held-out readings. The sample is observational, and performance on other routes or years remains untested.</p>
+<details><summary>See all validation metrics</summary>
+<div class="scroll"><table><thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th><th>Flight MAE</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p>MAE and root mean squared error use µSv/h. Flight MAE weights each flight equally. Across 10,000 paired flight resamples with predictions fixed, the 95% percentile interval for improvement over the altitude-only forest was 0.76–1.64 µSv/h.</p></details>
+</section>
+<section><div class="label"><i></i> 03 &nbsp; / &nbsp; Research notes</div><h2>From archive to evidence</h2>
+<p>Of 8,651 records from 41 flights, 5,970 passed the altitude and quality filters. The analysis retains 813 zero readings because their cause is uncertain. Removing them changes the altitude–dose correlation from 0.403 to 0.334.</p>
+<div class="actions"><a class="cta" href="presentation.html">View the study <em aria-hidden="true"></em></a><a href="https://github.com/bhhvcf7-glitch/AeroRad/blob/main/pipeline.py">Read the Python pipeline <em aria-hidden="true"></em></a></div>
+</section>
 </main>
-<main><h2>اختبار النموذج على رحلات جديدة</h2>
-<p>قسّمنا الرحلات إلى خمس مجموعات. في كل جولة حجبنا مجموعة كاملة للاختبار ودرّبنا النموذج على الباقي. استخدم النموذج الكامل العمق الجوي وخط العرض المغناطيسي المطلق وصلابة القطع المغناطيسي.</p>
-<div style="overflow:auto"><table dir="ltr"><thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th><th>Flight MAE</th></tr></thead><tbody id="scores"></tbody></table></div>
-<p>MAE متوسط الخطأ المطلق، وRMSE يعطي وزنًا أكبر للأخطاء الكبيرة. كلاهما بوحدة µSv/h. العمود الأخير يساوي بين الرحلات مهما اختلف عدد القراءات. معامل التحديد R² يقيس التباين المفسَّر وقد يكون سالبًا.</p>
-<p id="interval"></p></main>
-<script src="results.js"></script><script src="lab.js"></script>
-<p>تُحسب النتائج من عينة ARMAS الأساسية. كل قراءة لها الوزن نفسه، وقد تتكرر القياسات داخل الرحلة. لا نعرف سبب الأصفار، لذا نعرض أثر استبعادها. الارتباط لا يثبت السببية، وهذه النتائج لا تقدّر جرعة شخص بعينه.</p>
-<script src="points.js"></script><script>
-const bands=[8,9,10,11,12], group=k=>readings.filter(([x])=>!k||Math.floor(x)===k);
-for(let k of bands) band.add(new Option(k+'–'+(k+1)+' km',k));
-function median(a){
- const y=a.map(p=>p[1]).sort((a,b)=>a-b),m=y.length/2;
- return (y[Math.floor(m)]+y[Math.ceil(m)-1])/2
-}
-function render(){
- const a=group(+band.value);
- document.querySelectorAll('section[aria-live] article').forEach((card,j)=>{
- const rows=j?a.filter(p=>p[1]>0):a,n=rows.length;
- const mean=i=>rows.reduce((s,p)=>s+p[i],0)/n;
- const u=mean(0),v=mean(1);
- let xx=0,yy=0,xy=0;
- for(const [x,y] of rows){xx+=(x-u)**2;yy+=(y-v)**2;xy+=(x-u)*(y-v)}
- card.querySelector('strong').textContent='r = '+(xx*yy?(xy/Math.sqrt(xx*yy)).toFixed(3):'—');
- card.querySelector('small').textContent=n.toLocaleString('en-US')+' قراءة · الوسيط '+median(rows).toFixed(2)+' µSv/h';
- });
- const values=bands.map(k=>median(group(k).filter(p=>!omit.checked||p[1]>0)));
- bars.innerHTML=bands.map((k,i)=>'<div class="bar" style="opacity:'+(!+band.value||+band.value===k?1:.6)+'">'+k+'–'+(k+1)+' km<i style="width:'+100*values[i]/Math.max(...values)+'%"></i>'+values[i].toFixed(2)+'</div>').join('');
-}
-band.onchange=omit.onchange=render;render();
-document.querySelector('#save').onclick=()=>{
- const link=document.createElement('a');
- link.href=URL.createObjectURL(new Blob(['altitude_km,dose_rate_usv_h\n'+group(+band.value).join('\n')],{type:'text/csv'}));
- link.download='AeroRad-'+(Number(band.value)||'all')+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
-}
-</script></html>
+<footer><div class="wrap row"><b>AeroRad</b><small>Research demonstration only. Unsuitable for personal dosimetry or flight decisions.</small><a href="https://sol.spacenvironment.net/ARMAS/Archive/">ARMAS archive <em aria-hidden="true"></em></a></div></footer>
+<script src="results.js"></script><script src="explorer.js"></script>
+</body></html>
